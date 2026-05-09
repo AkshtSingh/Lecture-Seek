@@ -1,0 +1,23 @@
+# Secrets and local configuration
+.env
+
+# Python bytecode and cache directories
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local runtime artifacts
+.ffmpeg-bin/
+media/*.mp4
+tutorial/*.mp4
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

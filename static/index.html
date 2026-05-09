@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lecture-Seek | Semantic Lecture Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-8 md:px-8">
+      <header class="mb-8">
+        <p class="mb-3 inline-flex rounded-full bg-sky-500/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sky-300">
+          Digital Lecture & Multimedia Retrieval
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight text-white md:text-5xl">Lecture-Seek</h1>
+        <p class="mt-3 max-w-3xl text-slate-300">
+          Search spoken words across lecture videos and jump directly to the exact timestamp where the concept was discussed.
+        </p>
+      </header>
+
+      <section class="mb-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-xl md:p-6">
+        <form id="search-form" class="flex flex-col gap-3 md:flex-row">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Try: normalization, deadlock, indexing..."
+            class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder-slate-500 outline-none ring-sky-400 transition focus:ring-2"
+            required
+          />
+          <button
+            id="search-button"
+            type="submit"
+            class="rounded-xl bg-sky-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-[0.99]"
+          >
+            Search Lecture Segments
+          </button>
+        </form>
+        <p class="mt-2 text-xs text-slate-400">
+          Tip: Make sure your API is running and Oracle credentials are set in `.env`.
+        </p>
+
+        <div id="loading" class="mt-4 hidden items-center gap-2 text-sky-300">
+          <span class="h-4 w-4 animate-spin rounded-full border-2 border-sky-300 border-t-transparent"></span>
+          <span>Searching transcript index...</span>
+        </div>
+      </section>
+
+      <section class="mb-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-xl md:p-6">
+        <h2 class="mb-3 text-lg font-semibold text-white">Upload Lecture</h2>
+        <form id="upload-form" class="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <input
+            id="course-id-input"
+            type="number"
+            min="1"
+            placeholder="Course ID"
+            class="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder-slate-500 outline-none ring-emerald-400 transition focus:ring-2"
+            required
+          />
+          <input
+            id="lecture-title-input"
+            type="text"
+            placeholder="Lecture title"
+            class="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder-slate-500 outline-none ring-emerald-400 transition focus:ring-2 md:col-span-2"
+            required
+          />
+          <input
+            id="lecture-video-input"
+            type="file"
+            accept=".mp4,video/mp4"
+            class="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-500 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-slate-950 hover:file:bg-emerald-400"
+            required
+          />
+          <button
+            id="upload-button"
+            type="submit"
+            class="rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.99] md:col-span-4"
+          >
+            Upload Lecture Video
+          </button>
+        </form>
+        <p id="upload-status" class="mt-3 text-sm text-slate-300"></p>
+      </section>
+
+      <main class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
+        <section class="lg:col-span-2">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-xl">
+            <h2 class="mb-3 text-lg font-semibold text-slate-100">Lecture Player</h2>
+            <video
+              id="main-player"
+              controls
+              preload="metadata"
+              class="aspect-video w-full rounded-xl bg-black"
+            >
+              Your browser does not support HTML5 video.
+            </video>
+          </div>
+        </section>
+
+        <aside class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-xl">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Results</h2>
+            <span id="result-count" class="rounded-full bg-slate-800 px-2 py-1 text-xs text-slate-300">0</span>
+          </div>
+          <div id="results" class="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
+            <p class="text-sm text-slate-400">Search for a term to see matching transcript segments.</p>
+          </div>
+        </aside>
+      </main>
+
+      <section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-xl">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-white">Uploaded Lectures</h2>
+          <button id="refresh-lectures-button" class="rounded-lg bg-slate-800 px-3 py-1 text-sm text-slate-100 hover:bg-slate-700">
+            Refresh
+          </button>
+        </div>
+        <div id="lectures-list" class="max-h-56 space-y-2 overflow-y-auto pr-1">
+          <p class="text-sm text-slate-400">No lectures loaded yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Upload / Transcription Modal -->
+    <div
+      id="upload-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="upload-modal-title"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
+          <div>
+            <h3 id="upload-modal-title" class="text-lg font-semibold text-white">Processing lecture</h3>
+            <p id="upload-modal-subtitle" class="mt-1 text-sm text-slate-300">Preparing upload…</p>
+          </div>
+          <button
+            id="upload-modal-close"
+            type="button"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1 text-sm text-slate-200 hover:bg-slate-800"
+          >
+            Close
+          </button>
+        </div>
+
+        <div class="px-5 py-4">
+          <div class="flex items-center gap-3">
+            <span id="upload-modal-spinner" class="h-5 w-5 animate-spin rounded-full border-2 border-sky-300 border-t-transparent"></span>
+            <p id="upload-modal-stage" class="text-sm font-semibold text-sky-300">Uploading…</p>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-slate-400">Progress</p>
+              <p id="upload-modal-progress-pct" class="text-xs text-slate-200">0%</p>
+            </div>
+            <div class="mt-2 h-2 w-full rounded-full bg-slate-800">
+              <div
+                id="upload-modal-progress-bar"
+                class="h-2 w-[0%] rounded-full bg-sky-500 transition-[width] duration-700 ease-out"
+              ></div>
+            </div>
+            <p id="upload-modal-detail" class="mt-3 text-xs text-slate-400">
+              Please keep this tab open while transcription runs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div
+      id="delete-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
+          <div>
+            <h3 id="delete-modal-title" class="text-lg font-semibold text-white">Delete lecture</h3>
+            <p id="delete-modal-subtitle" class="mt-1 text-sm text-slate-300">Confirm deletion</p>
+          </div>
+          <button
+            id="delete-modal-close"
+            type="button"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1 text-sm text-slate-200 hover:bg-slate-800"
+          >
+            Close
+          </button>
+        </div>
+
+        <div class="px-5 py-4">
+          <div class="flex items-center gap-3">
+            <span id="delete-modal-spinner" class="hidden h-5 w-5 animate-spin rounded-full border-2 border-rose-300 border-t-transparent"></span>
+            <p id="delete-modal-stage" class="text-sm font-semibold text-rose-300">Ready to delete</p>
+          </div>
+
+          <div class="mt-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-slate-400">Progress</p>
+              <p id="delete-modal-progress-pct" class="text-xs text-slate-200">0%</p>
+            </div>
+            <div class="mt-2 h-2 w-full rounded-full bg-slate-800">
+              <div
+                id="delete-modal-progress-bar"
+                class="h-2 w-[0%] rounded-full bg-rose-500 transition-[width] duration-700 ease-out"
+              ></div>
+            </div>
+            <p id="delete-modal-detail" class="mt-3 text-xs text-slate-400">
+              This will delete transcript segments and view history for this lecture.
+            </p>
+          </div>
+        </div>
+
+        <div id="delete-modal-actions" class="flex items-center justify-end gap-2 border-t border-slate-800 px-5 py-4">
+          <button
+            id="delete-modal-cancel"
+            type="button"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+          <button
+            id="delete-modal-confirm"
+            type="button"
+            class="rounded-lg border border-rose-800 bg-rose-950/60 px-4 py-2 text-sm font-semibold text-rose-100 hover:bg-rose-900/60"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="pointer-events-none fixed bottom-6 right-6 hidden rounded-lg bg-rose-500 px-4 py-3 text-sm font-medium text-white shadow-lg"></div>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <defs>
+    <style>
+      .title { font: 700 24px Arial, sans-serif; fill: #1f2937; }
+      .entity { fill: #f8fafc; stroke: #334155; stroke-width: 2; rx: 10; ry: 10; }
+      .entityName { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .field { font: 13px Arial, sans-serif; fill: #1e293b; }
+      .pk { font: 13px Arial, sans-serif; fill: #b91c1c; font-weight: 700; }
+      .fk { font: 13px Arial, sans-serif; fill: #1d4ed8; font-weight: 700; }
+      .edge { stroke: #475569; stroke-width: 2; fill: none; }
+      .card { font: 12px Arial, sans-serif; fill: #111827; }
+    </style>
+  </defs>
+
+  <text x="30" y="40" class="title">Lecture-Seek ER Diagram</text>
+
+  <!-- LECTURE -->
+  <rect class="entity" x="40" y="90" width="280" height="190"/>
+  <text x="55" y="118" class="entityName">LECTURE</text>
+  <text x="55" y="145" class="pk">LECTURE_ID (PK)</text>
+  <text x="55" y="168" class="field">COURSE_ID</text>
+  <text x="55" y="191" class="field">LECTURE_TITLE</text>
+  <text x="55" y="214" class="field">MEDIA_URL</text>
+  <text x="55" y="237" class="field">UPLOAD_DATE</text>
+
+  <!-- TRANSCRIPT_SEGMENT -->
+  <rect class="entity" x="420" y="70" width="330" height="230"/>
+  <text x="435" y="98" class="entityName">TRANSCRIPT_SEGMENT</text>
+  <text x="435" y="125" class="pk">SEGMENT_ID (PK)</text>
+  <text x="435" y="148" class="fk">LECTURE_ID (FK -&gt; LECTURE.LECTURE_ID)</text>
+  <text x="435" y="171" class="field">START_TIME</text>
+  <text x="435" y="194" class="field">END_TIME</text>
+  <text x="435" y="217" class="field">TEXT_CONTENT (CLOB)</text>
+
+  <!-- TRANSCRIPTION_JOB -->
+  <rect class="entity" x="830" y="100" width="330" height="200"/>
+  <text x="845" y="128" class="entityName">TRANSCRIPTION_JOB</text>
+  <text x="845" y="155" class="pk">LECTURE_ID (PK)</text>
+  <text x="845" y="178" class="fk">LECTURE_ID (FK -&gt; LECTURE.LECTURE_ID)</text>
+  <text x="845" y="201" class="field">STATUS</text>
+  <text x="845" y="224" class="field">ERROR_MESSAGE</text>
+  <text x="845" y="247" class="field">SEGMENT_COUNT</text>
+  <text x="845" y="270" class="field">UPDATED_AT</text>
+
+  <!-- VIEW_HISTORY -->
+  <rect class="entity" x="420" y="400" width="330" height="200"/>
+  <text x="435" y="428" class="entityName">VIEW_HISTORY</text>
+  <text x="435" y="455" class="pk">STUDENT_ID (PK part)</text>
+  <text x="435" y="478" class="pk">LECTURE_ID (PK part)</text>
+  <text x="435" y="501" class="fk">LECTURE_ID (FK -&gt; LECTURE.LECTURE_ID)</text>
+  <text x="435" y="524" class="field">VIEW_DATE</text>
+  <text x="435" y="547" class="field">COMPLETION_PCT</text>
+
+  <!-- Edges -->
+  <path class="edge" d="M320 170 L420 170"/>
+  <text x="345" y="160" class="card">1</text>
+  <text x="400" y="160" class="card">N</text>
+
+  <path class="edge" d="M320 215 L830 200"/>
+  <text x="345" y="208" class="card">1</text>
+  <text x="810" y="195" class="card">0..1</text>
+
+  <path class="edge" d="M250 280 L500 400"/>
+  <text x="290" y="300" class="card">1</text>
+  <text x="475" y="392" class="card">N</text>
+
+  <text x="30" y="700" class="field">Notes: ON DELETE CASCADE applies from LECTURE to TRANSCRIPT_SEGMENT, TRANSCRIPTION_JOB, and VIEW_HISTORY.</text>
+  <text x="30" y="724" class="field">VIEW_HISTORY has a composite primary key: (STUDENT_ID, LECTURE_ID).</text>
+</svg>

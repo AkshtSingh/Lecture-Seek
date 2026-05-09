@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+oracledb
+openai-whisper
+python-multipart
+imageio-ffmpeg
